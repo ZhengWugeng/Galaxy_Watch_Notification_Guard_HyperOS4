@@ -20,7 +20,6 @@ final class PolicySettings {
     }
 
     String initialize() throws Exception {
-        if (!Config.supported()) throw new IOException("此固件未适配，不写入配置。");
         String before = current();
         if (!backup.contains("value")
                 && !backup.edit().putString("value", before).commit()) {

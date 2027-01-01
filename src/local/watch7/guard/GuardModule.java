@@ -21,13 +21,8 @@ import io.github.libxposed.api.XposedModule;
 public final class GuardModule extends XposedModule {
     static final String TARGET = Config.TARGET;
     static final String POWERKEEPER = "com.miui.powerkeeper";
-    static final String FIRMWARE = Config.FIRMWARE;
     static final String TAG = "Watch7Guard";
     private String processName;
-
-    static boolean supported() {
-        return Config.supported();
-    }
 
     void info(String message) {
         Log.i(TAG, message);
@@ -44,28 +39,24 @@ public final class GuardModule extends XposedModule {
     @Override
     public void onModuleLoaded(ModuleLoadedParam param) {
         processName = param.getProcessName();
-        info("v0.1 loaded into " + param.getProcessName() + "; framework="
+        info("v0.2 loaded into " + param.getProcessName() + "; framework="
                 + getFrameworkName() + " " + getFrameworkVersion()
-                + "; firmware=" + Build.VERSION.INCREMENTAL);
-        if (!supported()) {
-            info("UNSUPPORTED firmware; no hooks will be installed");
-        }
+                + "; firmware=" + Build.VERSION.INCREMENTAL
+                + "; sdk=" + Build.VERSION.SDK_INT);
     }
 
     @Override
     public void onPackageReady(PackageReadyParam param) {
-        if (supported() && POWERKEEPER.equals(param.getPackageName())) {
+        if (POWERKEEPER.equals(param.getPackageName())) {
             awaitPowerKeeperApplication(param.getClassLoader());
         }
     }
 
     @Override
     public void onSystemServerStarting(SystemServerStartingParam param) {
-        if (supported()) {
-            BootGuard guard = BootGuard.begin(this,
-                    new File("/data/system/watch7-notification-guard.state"), "system_server");
-            if (guard != null) new SystemProtection(this, guard).install(param.getClassLoader());
-        }
+        BootGuard guard = BootGuard.begin(this,
+                new File("/data/system/watch7-notification-guard.state"), "system_server");
+        if (guard != null) new SystemProtection(this, guard).install(param.getClassLoader());
     }
 
     private void awaitPowerKeeperApplication(ClassLoader loader) {

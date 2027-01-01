@@ -32,14 +32,13 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
 
         TextView title = new TextView(this);
-        title.setText("三星手表通知保护 0.1");
+        title.setText("三星手表通知保护 0.2");
         title.setTextSize(23);
         layout.addView(title);
         TextView explanation = new TextView(this);
-        explanation.setText("\n适配：HyperOS " + Config.FIRMWARE + " / Android 17\n"
-                + "当前：" + Build.VERSION.INCREMENTAL + " / SDK " + Build.VERSION.SDK_INT + "\n"
-                + (Config.supported() ? "固件版本符合，Hook 是否命中需查看日志。" : "固件未适配，模块不会启用 Hook。")
-                + "\n\n使用顺序：\n"
+        explanation.setText("\n当前固件：" + Build.VERSION.INCREMENTAL + " / SDK " + Build.VERSION.SDK_INT + "\n"
+                + "无固件版本硬限制，启动时按方法签名动态校验并自动启用或回滚。\n\n"
+                + "使用顺序：\n"
                 + "1. 在 LSPosed 启用本模块，作用域为系统框架和电量和性能（PowerKeeper）。\n"
                 + "2. 重启手机，再查看日志确认两个保护均已加载。\n"
                 + "3. 点“一次性设置”，在 KernelSU 授权本应用 Root。\n\n"

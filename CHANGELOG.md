@@ -9,7 +9,12 @@
 
 ## Hardware verification
 
-- Verified that the module installs and runs on a Xiaomi 17 Pro Max with HyperOS `OS4.0.6.0.XPBCNXM` and Android 17.
+- Verified that the module installs and runs on a Xiaomi 17 Pro Max with HyperOS `OS4.0.6.0.XPBCNXM` and `OS4.0.10.0.XPBCNXM` (Android 17).
+
+## 0.2
+
+- Removed hardcoded `SDK_INT` and `Build.VERSION.INCREMENTAL` firmware version gates; hooks now activate via runtime method-signature, return-type, and deoptimization verification with atomic rollback and `BootGuard` circuit-breaker protection.
+
 ## 0.1
 
 - Added a boot-only circuit breaker for the `system_server` and PowerKeeper hook groups.
