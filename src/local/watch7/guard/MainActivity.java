@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
 
         TextView title = new TextView(this);
-        title.setText("三星手表通知保护 0.2");
+        title.setText("三星手表通知保护 0.2.1");
         title.setTextSize(23);
         layout.addView(title);
         TextView explanation = new TextView(this);

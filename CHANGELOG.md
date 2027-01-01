@@ -11,6 +11,10 @@
 
 - Verified that the module installs and runs on a Xiaomi 17 Pro Max with HyperOS `OS4.0.6.0.XPBCNXM` and `OS4.0.10.0.XPBCNXM` (Android 17).
 
+## 0.2.1
+
+- Fixed `IllegalArgumentException: Receiver not registered` crash in `com.miui.powerkeeper` when starting after `sys.boot_completed=1` (avoid registering `ACTION_BOOT_COMPLETED` when boot is already complete, use `Application` context, and guard `unregisterReceiver`).
+
 ## 0.2
 
 - Removed hardcoded `SDK_INT` and `Build.VERSION.INCREMENTAL` firmware version gates; hooks now activate via runtime method-signature, return-type, and deoptimization verification with atomic rollback and `BootGuard` circuit-breaker protection.

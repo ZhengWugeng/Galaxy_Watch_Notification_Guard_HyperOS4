@@ -39,7 +39,7 @@ public final class GuardModule extends XposedModule {
     @Override
     public void onModuleLoaded(ModuleLoadedParam param) {
         processName = param.getProcessName();
-        info("v0.2 loaded into " + param.getProcessName() + "; framework="
+        info("v0.2.1 loaded into " + param.getProcessName() + "; framework="
                 + getFrameworkName() + " " + getFrameworkVersion()
                 + "; firmware=" + Build.VERSION.INCREMENTAL
                 + "; sdk=" + Build.VERSION.SDK_INT);
@@ -75,7 +75,9 @@ public final class GuardModule extends XposedModule {
                                 new File(directory, "watch7-guard-" + name + ".state"), processName);
                         if (guard != null) {
                             installPowerKeeper(loader);
-                            completePowerKeeperOnBoot(context, guard);
+                            Context appContext = chain.getThisObject() instanceof Context
+                                    ? (Context) chain.getThisObject() : context;
+                            completePowerKeeperOnBoot(appContext, guard);
                         }
                     } catch (Throwable error) {
                         failure("PowerKeeper boot guard", error);
@@ -89,26 +91,36 @@ public final class GuardModule extends XposedModule {
     }
 
     private void completePowerKeeperOnBoot(Context context, BootGuard guard) throws Throwable {
+        Class<?> properties = Class.forName("android.os.SystemProperties");
+        Method get = properties.getDeclaredMethod("get", String.class);
+        if ("1".equals(getInvoker(get).invoke(null, "sys.boot_completed"))) {
+            // A single main-thread task runs after Application/providers finish initialization.
+            new Handler(context.getMainLooper()).post(guard::complete);
+            return;
+        }
         AtomicBoolean finished = new AtomicBoolean();
         BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context ignored, Intent intent) {
                 if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
                         && finished.compareAndSet(false, true)) {
                     guard.complete();
-                    context.unregisterReceiver(this);
+                    try {
+                        context.unregisterReceiver(this);
+                    } catch (IllegalArgumentException ignoredError) {
+                    }
                 }
             }
         };
         context.registerReceiver(receiver, new IntentFilter(Intent.ACTION_BOOT_COMPLETED),
                 Context.RECEIVER_NOT_EXPORTED);
-        Class<?> properties = Class.forName("android.os.SystemProperties");
-        Method get = properties.getDeclaredMethod("get", String.class);
         if ("1".equals(getInvoker(get).invoke(null, "sys.boot_completed"))) {
-            // A single main-thread task runs after Application/providers finish initialization.
             new Handler(context.getMainLooper()).post(() -> {
                 if (finished.compareAndSet(false, true)) {
                     guard.complete();
-                    context.unregisterReceiver(receiver);
+                    try {
+                        context.unregisterReceiver(receiver);
+                    } catch (IllegalArgumentException ignoredError) {
+                    }
                 }
             });
         }
